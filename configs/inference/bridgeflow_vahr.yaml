@@ -1,0 +1,27 @@
+# Flagship BridgeFlow-Pep + Pre-Decode VAHR Configuration (500 -> 100)
+mode: vahr
+seed: 9
+pool:
+  n_ode: 350
+  n_sde: 150
+  n_select: 100
+ode_sample_opt:
+  num_steps: 100
+  solver: euler
+  unmask_mode: purity
+  seq_temp: 0.80
+  vae_seq_fusion_weight: 0.75
+sde_sample_opt:
+  num_steps: 100
+  solver: euler
+  unmask_mode: purity
+  seq_temp: 0.80
+  stochastic_eta: 0.45
+  remask_eta: 0.20
+  time_grid: dense_end
+  vae_seq_fusion_weight: 0.75
+vahr:
+  pool_frac: 0.60
+  w_pack: 0.30
+  direct_frac: 0.65
+  n_clusters: 12

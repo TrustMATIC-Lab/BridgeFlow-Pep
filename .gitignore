@@ -1,0 +1,32 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Model checkpoints, datasets, caches, and evaluation outputs
+checkpoints/
+ckpts/
+cache/
+datasets/
+results/
+outputs/
+eval_runs/
+runs/
+logs/
+tf-logs/
+wandb/
+*.ckpt
+*.tar.gz
+*.zip
+*.bin
+
+# Keep small curated assets tracked explicitly
+!assets/vocab_steric_radii.pt
+
+# Editors & OS
+.vscode/
+.idea/
+.DS_Store
+*.swp
+*.tmp

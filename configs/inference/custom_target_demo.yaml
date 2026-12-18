@@ -1,0 +1,23 @@
+# Template-based custom target PDB generation via `python -m api.generate`
+dataset:
+  pocket_th: 10.0
+  index:
+    - id: 9j5e
+      pdb: ./examples/9j5e.pdb
+      tgt_chains: [A]
+      lig_chains: [B]
+
+templates:
+  - class: LinearPeptide
+    size_min: 11
+    size_max: 11
+
+n_samples: 20
+batch_size: 20
+
+sample_opt:
+  num_steps: 100
+  solver: euler
+  unmask_mode: purity
+  seq_temp: 0.80
+  vae_seq_fusion_weight: 0.75

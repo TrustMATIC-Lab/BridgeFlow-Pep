@@ -1,0 +1,10 @@
+# Unfiltered BridgeFlow-Pep Base Configuration (100 deterministic ODE trajectories)
+mode: ode
+seed: 9
+n_select: 100
+ode_sample_opt:
+  num_steps: 100
+  solver: euler
+  unmask_mode: purity
+  seq_temp: 0.80
+  vae_seq_fusion_weight: 0.75

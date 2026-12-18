@@ -1,0 +1,101 @@
+load_ckpt: ./checkpoints/bridgeflow_pep_stage1.pt
+
+dataset:
+  train:
+    - class: DynamicBatchWrapper
+      dataset:
+        class: MixDatasetWrapper
+        weights: [2.0, 1.0, 0.06]
+        datasets:
+          - class: CachedPeptideDataset
+            cache_path: ./cache/pepbench_train.pt
+            cluster: ./datasets/peptide/pepbench/train.cluster
+            length_type: block
+          - class: CachedPeptideDataset
+            cache_path: ./cache/pepbench_non_standard.pt
+            length_type: block
+          - class: CachedPeptideDataset
+            cache_path: ./cache/protfrag.pt
+            length_type: block
+      complexity: n*n
+      ubound_per_batch: 135000
+      n_use_max_in_batch: true
+      noisy_pack_len: true
+      pack_jitter: 6.0
+
+  valid:
+    - class: DynamicBatchWrapper
+      dataset:
+        class: CachedPeptideDataset
+        cache_path: ./cache/pepbench_valid.pt
+        length_type: block
+      complexity: n*n
+      ubound_per_batch: 135000
+      n_use_max_in_batch: true
+      noisy_pack_len: true
+      pack_jitter: 6.0
+
+dataloader:
+  train:
+    shuffle: true
+    num_workers: 2
+  valid:
+    num_workers: 2
+
+trainer:
+  class: BridgeFlowTrainer
+  criterion: total
+  config:
+    max_epoch: 36
+    save_topk: 10
+    val_freq: 1
+    save_dir: ./ckpts/bridgeflow_stage2_aip
+    patience: 36
+    metric_min_better: true
+    grad_clip: 1.0
+    ema_decay: 0.998
+    ema_warmup: false
+    warmup_steps: 120
+    milestone_interval: 12
+    logger: tensorboard
+    optimizer:
+      class: AdamW
+      lr: 3.5e-5
+      weight_decay: 2.0e-4
+    scheduler:
+      class: CosineAnnealingLR
+      T_max: 36
+      eta_min: 2.0e-6
+      frequency: epoch
+
+model:
+  class: BridgeFlowMolDesign
+  autoencoder_ckpt: ./checkpoints/itervae.pt
+  latent_deterministic: true
+  hidden_size: 512
+  h_loss_weight: 1.0
+  s_loss_weight: 0.35
+  std: 10.0
+  is_aa_corrupt_ratio: 0.1
+  vae_seq_fusion_weight: 0.5
+  generator_opt:
+    encoder_type: EPT
+    encoder_opt:
+      n_layers: 6
+      n_rbf: 64
+      cutoff: 3.0
+      n_head: 8
+      use_edge_feat: true
+      pre_norm: true
+      efficient: false
+      vector_act: layernorm
+    dropout: 0.08
+    aip_weight: 0.60
+    chain_weight: 0.40
+    inter_dist_weight: 0.55
+    steric_clash_weight: 0.50
+    contact_bce_weight: 0.18
+    hotspot_boost: 2.5
+    steric_scale: 0.74
+    steric_radii_path: ./assets/vocab_steric_radii.pt
+    stratified_t: true
